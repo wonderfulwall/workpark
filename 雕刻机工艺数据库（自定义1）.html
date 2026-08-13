@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雕刻机工艺数据库 · 辉雕1645GT3/2060HT2</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f0f2f5;color:#222;line-height:1.6}
+  .topbar{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .topbar h1{font-size:20px;font-weight:700}
+  .topbar .sub{font-size:13px;opacity:.85}
+  .topbar .nav-right{display:flex;gap:10px}
+  .topbar .nav-right a{color:#fff;text-decoration:none;background:rgba(255,255,255,.15);padding:6px 14px;border-radius:6px;font-size:13px;transition:.2s}
+  .topbar .nav-right a:hover{background:rgba(255,255,255,.3)}
+  .home{padding:30px 24px;max-width:1200px;margin:0 auto}
+  .home h2{font-size:22px;margin-bottom:6px;color:#333}
+  .home .desc{color:#777;margin-bottom:24px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .card{background:#fff;border-radius:12px;padding:20px;cursor:pointer;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.06);border-left:5px solid #1a73e8}
+  .card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+  .card .icon{font-size:32px;margin-bottom:8px}
+  .card h3{font-size:16px;margin-bottom:4px;color:#333}
+  .card p{font-size:12px;color:#999}
+  .page{padding:24px;max-width:1100px;margin:0 auto;display:none}
+  .page.active{display:block}
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+  .page-header h2{font-size:20px;color:#333}
+  .page-header .back{background:#1a73e8;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-size:13px}
+  .page-header .back:hover{background:#0d47a1}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;margin-bottom:16px;font-size:13px}
+  th{background:#1a73e8;color:#fff;padding:10px 12px;text-align:left;font-weight:600}
+  td{padding:9px 12px;border-bottom:1px solid #f0f0f0}
+  tr:nth-child(even){background:#fafafa}
+  tr:hover{background:#eef4ff}
+  .tip{background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+  .info-box{background:#e8f4fd;border:1px solid #bee5eb;color:#0c5460;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+  /* 自定义条目 */
+  .custom-section{background:#f8f9fa;border:1px dashed #ccc;border-radius:8px;padding:14px;margin-top:16px}
+  .custom-section h4{font-size:14px;color:#555;margin-bottom:10px}
+  .custom-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}
+  .custom-item:last-child{border-bottom:none}
+  .custom-item .del{color:#1a73e8;cursor:pointer;font-size:16px;padding:0 6px}
+  .custom-item .del:hover{font-weight:700}
+  .custom-item .ctype{font-size:11px;padding:1px 6px;border-radius:3px;margin-right:4px;font-weight:600}
+  .ctype-proc{background:#d1ecf1;color:#0c5460}
+  .ctype-red{background:#f8d7da;color:#721c24}
+  .ctype-yellow{background:#fff3cd;color:#856404}
+  .ctype-green{background:#d4edda;color:#155724}
+  .ctype-qc{background:#e2e3e5;color:#383d41}
+  .add-btn{background:#28a745;color:#fff;border:none;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:13px;margin-top:8px}
+  .add-btn:hover{background:#218838}
+  .add-input{width:50%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;margin-right:8px}
+  .add-select{width:120px;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;margin-right:8px}
+  /* 红黄绿标签 */
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px}
+  .tag-red{background:#f8d7da;color:#721c24}
+  .tag-yellow{background:#fff3cd;color:#856404}
+  .tag-green{background:#d4edda;color:#155724}
+  .tag-blue{background:#d1ecf1;color:#0c5460}
+  /* 表单 */
+  .form-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .form-row label{font-size:13px;color:#555;min-width:100px}
+  .form-row input,.form-row select{padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px}
+  .form-row input[type="text"]{width:200px}
+  .btn-primary{background:#1a73e8;color:#fff;border:none;padding:10px 24px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600}
+  .btn-primary:hover{background:#0d47a1}
+  /* 勾选列表 */
+  .check-group{background:#fff;border-radius:8px;padding:14px;margin-bottom:12px;max-height:400px;overflow-y:auto}
+  .check-group h4{font-size:14px;color:#333;margin-bottom:8px}
+  .check-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:13px}
+  .check-item input[type="checkbox"]{margin-top:3px}
+  .check-item label{cursor:pointer;flex:1}
+  .check-item label:hover{color:#1a73e8}
+  /* 工艺单预览 */
+  .sheet-preview{background:#fff;padding:30px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:800px;margin:0 auto}
+  .sheet-preview h2{text-align:center;font-size:18px;margin-bottom:16px;border-bottom:2px solid #1a73e8;padding-bottom:10px}
+  .sheet-preview table{font-size:12px}
+  .sheet-preview th{background:#1a73e8;padding:6px 8px}
+  .sheet-preview td{padding:5px 8px}
+  .print-btn{position:fixed;bottom:24px;right:24px;background:#1a73e8;color:#fff;border:none;padding:14px 28px;border-radius:50px;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(26,115,232,.4);z-index:99}
+  .print-btn:hover{background:#0d47a1}
+  /* 打印样式 */
+  @media print{
+    body *{visibility:hidden}
+    .sheet-preview,.sheet-preview *{visibility:visible}
+    .sheet-preview{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none;padding:15mm}
+    .print-btn{display:none!important}
+    .page-header,.back,.nav-right,.topbar,.home,.grid,.card{display:none!important}
+    @page{margin:15mm;size:A4 portrait}
+  }
+  .red-row{background:#fdf2f2}
+  .yellow-row{background:#fffbe6}
+  .green-row{background:#f0faf0}
+  .hidden{display:none}
+  .section-title{margin:14px 0 8px;font-size:15px;color:#333;border-left:4px solid #1a73e8;padding-left:8px}
+  .empty-tip{color:#999;font-size:12px;font-style:italic;padding:4px 0}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="topbar">
+  <div>
+    <h1>🔧 雕刻机工艺数据库</h1>
+    <div class="sub">辉雕 1645GT3 ×2 + 2060HT2 ×1 · 幕墙铝单板专用</div>
+  </div>
+  <div class="nav-right">
+    <a href="#" onclick="goHome()">🏠 首页</a>
+    <a href="#" onclick="goPage('sheet')">📋 出工艺单</a>
+  </div>
+</div>
+
+<!-- 首页 -->
+<div class="home" id="home">
+  <h2>选择模块查看 / 编辑</h2>
+  <div class="desc">每个模块都可自定义添加内容，添加时选择类型，生成工艺单时可勾选需要的部分。数据保存在浏览器本地，关闭不丢失。</div>
+  <div class="grid">
+    <div class="card" onclick="goPage('dev')"><div class="icon">🏭</div><h3>设备信息</h3><p>1645GT3×2 + 2060HT2×1</p></div>
+    <div class="card" onclick="goPage('tool')"><div class="icon">🔩</div><h3>刀具配置</h3><p>Φ8主刀/Φ4.5副刀/Φ10开槽刀</p></div>
+    <div class="card" onclick="goPage('mat')"><div class="icon">📐</div><h3>材质与厚度</h3><p>1100H24/3003H24，1.15~6.0mm</p></div>
+    <div class="card" onclick="goPage('proc')"><div class="icon">📋</div><h3>工序工艺库</h3><p>10道工序，可自定义添加</p></div>
+    <div class="card" onclick="goPage('slot')"><div class="icon">🔩</div><h3>开槽工艺</h3><p>Φ10/95°梯形刀，预留1mm</p></div>
+    <div class="card" onclick="goPage('clamp')"><div class="icon">📏</div><h3>装夹与定位</h3><p>左下角定位，夹边20/30mm</p></div>
+    <div class="card" onclick="goPage('chip')"><div class="icon">💨</div><h3>排屑管理</h3><p>现状+规范，随动吹气</p></div>
+    <div class="card" onclick="goPage('warn')"><div class="icon">⚠️</div><h3>注意事项与禁忌</h3><p>🔴严禁 🟡注意 🟢极限</p></div>
+    <div class="card" onclick="goPage('qc')"><div class="icon">✅</div><h3>质量控制</h3><p>精度±0.1，对角，切面</p></div>
+    <div class="card" onclick="goPage('except')"><div class="icon">🚨</div><h3>断刀与异常</h3><p>嘎嘣脆/飞件打断/拉伤等</p></div>
+    <div class="card" onclick="goPage('flat')"><div class="icon">📊</div><h3>大板防变形</h3><p>4档板长→4种防变形策略</p></div>
+    <div class="card style="border-left-color:#1a73e8;background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff" onclick="goPage('sheet')">
+      <div class="icon">📄</div><h3 style="color:#fff">工艺单生成器</h3><p style="color:rgba(255,255,255,.85)">填表单→勾选内容→生成→打印</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 各模块页面 ========== -->
+
+<!-- 设备信息 -->
+<div class="page" id="page-dev">
+  <div class="page-header"><h2>🏭 设备信息</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <div class="info-box">💡 以下为设备出厂参数，自定义添加的内容会出现在「出工艺单」的勾选区。</div>
+  <table>
+    <tr><th>项目</th><th>参数</th></tr>
+    <tr><td>设备型号</td><td>辉雕 1645GT3 × 2台 / 2060HT2 × 1台</td></tr>
+    <tr><td>主轴转速</td><td>24000 r/min（主轴电机）</td></tr>
+    <tr><td>进给速度</td><td>3000~5000 mm/min（视板厚调整）</td></tr>
+    <tr><td>1645GT3 台面</td><td>1600 × 4500 mm</td></tr>
+    <tr><td>2060HT2 台面</td><td>2000 × 6000 mm（大板专用）</td></tr>
+    <tr><td>适用材质</td><td>1100H24 / 3003H24 铝板</td></tr>
+    <tr><td>厚度范围</td><td>1.15 ~ 6.0 mm</td></tr>
+    <tr><td>上料方式</td><td>人工抬板</td></tr>
+    <tr><td>编程软件</td><td>Radan（与冲床/激光统一）</td></tr>
+  </table>
+  <div class="custom-section" data-module="dev">
+    <h4>➕ 自定义条目（选择类型后添加，会出现在工艺单勾选区）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="输入要添加的设备参数">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 刀具配置 -->
+<div class="page" id="page-tool">
+  <div class="page-header"><h2>🔩 刀具配置</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>刀具</th><th>规格</th><th>用途</th><th>转速(rpm)</th><th>进给(mm/min)</th></tr>
+    <tr><td><b>主刀</b></td><td>Φ8 立铣刀</td><td>切边/外轮廓/大内轮廓</td><td>18000~24000</td><td>3000~5000</td></tr>
+    <tr><td><b>副刀</b></td><td>Φ4.5 立铣刀</td><td>角码孔/小孔/窄槽</td><td>18000~22000</td><td>2000~3500</td></tr>
+    <tr><td><b>开槽刀</b></td><td>Φ10 / 95°梯形刀</td><td>折边槽/预留1mm</td><td>15000~20000</td><td>1500~2500</td></tr>
+  </table>
+  <div class="info-box">📌 <b>刀具使用纪律</b>：① 专刀专用，开槽刀不切边 ② 每班检查刀刃磨损 ③ 毛刺变大=换刀信号 ④ 刀具寿命约加工500~800米切缝</div>
+  <div class="custom-section" data-module="tool">
+    <h4>➕ 添加自定义刀具（选择类型 → 输入内容 → 添加）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="如：新刀具规格、刀具寿命记录">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 材质与厚度 -->
+<div class="page" id="page-mat">
+  <div class="page-header"><h2>📐 材质与厚度</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <div class="tip">⚠️ <b>板厚请写实际测量值</b>（如标称2.5实际2.34）。以下为参考起步参数，实际以试切为准。</div>
+  <table>
+    <tr><th>实际板厚(mm)</th><th>材质</th><th>主轴转速(rpm)</th><th>进给(mm/min)</th><th>吃刀深度(mm)</th><th>备注</th></tr>
+    <tr><td>1.15~1.5</td><td>1100H24/3003H24</td><td>20000~24000</td><td>4000~5000</td><td>0.2~0.3</td><td>薄板快切</td></tr>
+    <tr><td>2.0</td><td>1100H24/3003H24</td><td>18000~22000</td><td>3500~4500</td><td>0.3~0.5</td><td></td></tr>
+    <tr><td>2.5（实际约2.34）</td><td>1100H24/3003H24</td><td>18000~22000</td><td>3000~4000</td><td>0.3~0.5</td><td>常用</td></tr>
+    <tr><td>3.0（实际约2.75）</td><td>1100H24/3003H24</td><td>16000~20000</td><td>2500~3500</td><td>0.3~0.5</td><td>常用</td></tr>
+    <tr><td>4.0</td><td>1100H24/3003H24</td><td>15000~18000</td><td>2000~3000</td><td>0.5~0.8</td><td>降速</td></tr>
+    <tr><td>6.0</td><td>1100H24/3003H24</td><td>12000~15000</td><td>1500~2000</td><td>0.5~1.0</td><td>极限厚度</td></tr>
+  </table>
+  <div class="info-box">📌 <b>材质说明</b>：1100H24（软料，切面亮，刀具磨损慢）/ 3003H24（略硬，气压取值上限，刀具磨损快些）</div>
+  <div class="custom-section" data-module="mat">
+    <h4>➕ 自定义条目（如特殊材质、实测参数记录等）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="如：实测2.34mm板，转速20000，进给3800">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 工序工艺库 -->
+<div class="page" id="page-proc">
+  <div class="page-header"><h2>📋 工序工艺库</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <div class="info-box">💡 每条工序有唯一编号，生成工艺单时可勾选本次需要的工序。自定义添加的工序也带checkbox。</div>
+  <table>
+    <tr><th>编号</th><th>工序名称</th><th>工艺要点</th><th>注意事项</th></tr>
+    <tr><td><b>P-01</b></td><td>Radan排料</td><td>Radan排版→导入雕刻机系统</td><td>共边切割省时</td></tr>
+    <tr><td><b>P-02</b></td><td>上料定位</td><td>人工抬板，靠左下角定位</td><td>确认板面无铝屑</td></tr>
+    <tr><td><b>P-03</b></td><td>对刀/试切</td><td>对刀→试切小样→检查切面</td><td>每班开工前必做</td></tr>
+    <tr><td><b>P-04</b></td><td>首件检验</td><td>量外形/孔位/对角，确认±0.1mm</td><td>首件合格方可批量</td></tr>
+    <tr><td><b>P-05</b></td><td>切边/外轮廓</td><td>Φ8主刀，进给按板厚</td><td>转角减速防过切</td></tr>
+    <tr><td><b>P-06</b></td><td>角码孔</td><td>Φ4.5副刀，按图纸孔位</td><td>孔位±0.2mm</td></tr>
+    <tr><td><b>P-07</b></td><td>开槽</td><td>Φ10/95°梯形刀，预留1mm</td><td>深浅一致±0.1mm</td></tr>
+    <tr><td><b>P-08</b></td><td>批量加工</td><td>每4~6张抽检</td><td>毛刺变大立即换刀</td></tr>
+    <tr><td><b>P-09</b></td><td>下件标识</td><td>平放专用架，禁斜靠</td><td>标识清晰防混料</td></tr>
+    <tr><td><b>P-10</b></td><td>台面维护</td><td>每3个月铣台面找平</td><td>台面平整度影响精度</td></tr>
+  </table>
+  <div class="custom-section" data-module="proc">
+    <h4>➕ 添加自定义工序（选择类型 → 输入内容 → 添加）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="如：切完必须拍首件照片等">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 开槽工艺 -->
+<div class="page" id="page-slot">
+  <div class="page-header"><h2>🔩 开槽工艺</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>项目</th><th>参数/规范</th></tr>
+    <tr><td>开槽刀</td><td>Φ10 / 95°梯形刀</td></tr>
+    <tr><td>预留深度</td><td>1.0mm（不切透，留折边余量）</td></tr>
+    <tr><td>深浅公差</td><td>±0.1mm（深浅一致）</td></tr>
+    <tr><td>主轴转速</td><td>15000~20000 rpm</td></tr>
+    <tr><td>进给速度</td><td>1500~2500 mm/min</td></tr>
+    <tr><td>开槽方向</td><td>顺铣优先（切面更亮）</td></tr>
+    <tr><td>刀路重叠</td><td>槽宽＞刀径时重叠30%~50%</td></tr>
+  </table>
+  <div class="info-box">📌 <b>开槽纪律</b>：① 开槽刀不切边（专刀专用）② 每班检查梯形刀刃口 ③ 槽深用塞尺抽检 ④ 铝屑卡槽=换刀信号</div>
+  <div class="custom-section" data-module="slot">
+    <h4>➕ 自定义条目</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="输入开槽相关补充">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 装夹与定位 -->
+<div class="page" id="page-clamp">
+  <div class="page-header"><h2>📏 装夹与定位</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>项目</th><th>规范</th></tr>
+    <tr><td>定位基准</td><td>左下角定位（靠紧X/Y挡指）</td></tr>
+    <tr><td>夹边宽度</td><td>普通切边：单边≥20mm / 开槽件：单边≥30mm</td></tr>
+    <tr><td>压边方式</td><td>滚轮压边（移动压脚随动）</td></tr>
+    <tr><td>台面找平</td><td>每3个月铣台面一次</td></tr>
+    <tr><td>铝屑处理</td><td>上板前用铝屑找平台面微小不平</td></tr>
+    <tr><td>2060HT2大板</td><td>板长＞3000mm需2人协作上料</td></tr>
+  </table>
+  <div class="custom-section" data-module="clamp">
+    <h4>➕ 自定义条目</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="输入装夹/定位相关补充">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 排屑管理 -->
+<div class="page" id="page-chip">
+  <div class="page-header"><h2>💨 排屑管理</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>项目</th><th>现状</th><th>规范要求</th></tr>
+    <tr><td>排屑方式</td><td>鸡毛掸子扫屑 + 铝屑垫板找平</td><td>升级随动吹气系统</td></tr>
+    <tr><td>台面清洁</td><td>每班结束清屑</td><td>每2小时清屑一次</td></tr>
+    <tr><td>铝屑危害</td><td>压伤板面、影响定位精度</td><td>台面铺废料板防划伤</td></tr>
+    <tr><td>刀具冷却</td><td>风冷（主轴自带）</td><td>确保风道畅通无堵</td></tr>
+  </table>
+  <div class="info-box">📌 <b>核心原则</b>：铝屑是雕刻机精度的头号杀手。上板前必清台面，加工中观察排屑是否顺畅。</div>
+  <div class="custom-section" data-module="chip">
+    <h4>➕ 自定义条目</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="输入排屑相关补充">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 注意事项与禁忌 -->
+<div class="page" id="page-warn">
+  <div class="page-header"><h2>⚠️ 注意事项与禁忌</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <div class="tip">🔴 严禁 = 绝对不能做 | 🟡 注意 = 要留心 | 🟢 极限 = 设备能力边界。自定义添加时选类型，会自动归到对应颜色区。</div>
+  
+  <h3 style="margin:12px 0 8px;color:#721c24">🔴 严禁条款</h3>
+  <table class="red-row">
+    <tr><th>编号</th><th>内容</th></tr>
+    <tr><td>W-01</td><td>严禁未对刀即开切（断刀+伤台面）</td></tr>
+    <tr><td>W-02</td><td>严禁开槽刀切边（专刀专用铁律）</td></tr>
+    <tr><td>W-03</td><td>严禁板面有铝屑未清即上板</td></tr>
+    <tr><td>W-04</td><td>严禁跳过首件检验直接批量</td></tr>
+    <tr><td>W-05</td><td>严禁未压牢即开雕（飞件伤人）</td></tr>
+    <tr><td>W-06</td><td>严禁切深＞1mm/刀（分层切）</td></tr>
+  </table>
+
+  <h3 style="margin:12px 0 8px;color:#856404">🟡 注意事项</h3>
+  <table class="yellow-row">
+    <tr><th>编号</th><th>内容</th></tr>
+    <tr><td>A-01</td><td>毛刺变大=换刀信号，立即更换</td></tr>
+    <tr><td>A-02</td><td>转角处减速，防过切/拉伤</td></tr>
+    <tr><td>A-03</td><td>大板（＞3000mm）2人协作上料</td></tr>
+    <tr><td>A-04</td><td>开槽深浅用塞尺抽检±0.1mm</td></tr>
+    <tr><td>A-05</td><td>台面每班清屑，铺废料板防划伤</td></tr>
+    <tr><td>A-06</td><td>3003材质刀具磨损快，提前备刀</td></tr>
+    <tr><td>A-07</td><td>铝屑垫板找平→确保板面贴紧台面</td></tr>
+  </table>
+
+  <h3 style="margin:12px 0 8px;color:#155724">🟢 极限能力</h3>
+  <table class="green-row">
+    <tr><th>编号</th><th>项目</th><th>极限值</th></tr>
+    <tr><td>L-01</td><td>最小内角R</td><td>R4（常规）/ R2.25（极限）</td></tr>
+    <tr><td>L-02</td><td>最大板宽</td><td>2000mm（2060HT2）</td></tr>
+    <tr><td>L-03</td><td>最大板长</td><td>6000mm（2060HT2）</td></tr>
+    <tr><td>L-04</td><td>最大厚度</td><td>6.0mm（降速加工）</td></tr>
+    <tr><td>L-05</td><td>设备精度</td><td>±0.1mm</td></tr>
+    <tr><td>L-06</td><td>对角线内控</td><td>≤1.0mm</td></tr>
+  </table>
+
+  <div class="custom-section" data-module="warn">
+    <h4>➕ 添加自定义条款（选择类型 → 输入内容 → 添加）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="proc">工序类</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="如：严禁|未戴护目镜操作">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 质量控制 -->
+<div class="page" id="page-qc">
+  <div class="page-header"><h2>✅ 质量控制标准</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>编号</th><th>检验项目</th><th>标准</th><th>方法</th><th>频次</th></tr>
+    <tr><td>Q-01</td><td>外形尺寸</td><td>±0.1mm</td><td>卷尺/游标</td><td>首件+每4~6张抽检</td></tr>
+    <tr><td>Q-02</td><td>孔位精度</td><td>±0.2mm</td><td>模板比对</td><td>首件必检</td></tr>
+    <tr><td>Q-03</td><td>对角线差</td><td>≤1.0mm</td><td>拉尺</td><td>每批次抽2张</td></tr>
+    <tr><td>Q-04</td><td>切面质量</td><td>无拉伤/无毛刺/无锥度过大</td><td>目视+手摸</td><td>首件+每10张</td></tr>
+    <tr><td>Q-05</td><td>开槽深度</td><td>预留1.0mm ±0.1mm</td><td>塞尺</td><td>首件+每10张</td></tr>
+    <tr><td>Q-06</td><td>板面划伤</td><td>无可见划痕</td><td>目视</td><td>下件逐张</td></tr>
+    <tr><td>Q-07</td><td>台面平整度</td><td>≤0.2mm/m²</td><td>直尺+塞尺</td><td>每3月铣面后检</td></tr>
+  </table>
+  <div class="custom-section" data-module="qc">
+    <h4>➕ 添加自定义检验项</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="qc">✅质控</option><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option></select>
+    <input type="text" class="add-input" placeholder="如：特殊检验要求">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 断刀与异常处理 -->
+<div class="page" id="page-except">
+  <div class="page-header"><h2>🚨 断刀与异常处理</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>编号</th><th>异常现象</th><th>可能原因</th><th>处理对策</th></tr>
+    <tr><td>E-01</td><td>嘎嘣脆（一刀切完脆断）</td><td>吃刀太深/进给太快/刀具老化</td><td>降进给→分层切→换刀</td></tr>
+    <tr><td>E-02</td><td>飞件打断</td><td>未压牢/夹边不够/薄板翘起</td><td>加夹边→增压脚→降速</td></tr>
+    <tr><td>E-03</td><td>拉伤/切面粗糙</td><td>刀具磨损/转速不够</td><td>换刀→提转速</td></tr>
+    <tr><td>E-04</td><td>尺寸偏大/偏小</td><td>对刀错/刀具补偿错</td><td>重对刀→核对刀补</td></tr>
+    <tr><td>E-05</td><td>板面划伤</td><td>铝屑未清/台面不平</td><td>清屑→铺废料板→铣台面</td></tr>
+    <tr><td>E-06</td><td>开槽深浅不一</td><td>台面不平/刀具磨损</td><td>铣台面→换刀→塞尺抽检</td></tr>
+  </table>
+  <div class="custom-section" data-module="except">
+    <h4>➕ 添加自定义异常及对策</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="如：异常现象|可能原因|处理对策">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 大板防变形 -->
+<div class="page" id="page-flat">
+  <div class="page-header"><h2>📊 大板防变形</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>板长</th><th>变形风险</th><th>防变形策略</th></tr>
+    <tr><td>≤2000mm</td><td>低</td><td>正常切制，无需特殊措施</td></tr>
+    <tr><td>2000~4000mm</td><td>中</td><td>对称切（从中间向两端），首件查对角</td></tr>
+    <tr><td>4000~6000mm</td><td>中高</td><td>对称切+分段跳切+每切1m检查</td></tr>
+    <tr><td>密孔/密槽板</td><td>高</td><td>间隔跳切+降速+必要时整平</td></tr>
+  </table>
+  <div class="info-box">📌 <b>2060HT2大板内控</b>：对角线差≤1.0mm。板长＞4000mm建议安排2人协作，上板后检查四点贴紧台面。</div>
+  <div class.="custom-section" data-module="flat">
+    <h4>➕ 自定义条目</h4>
+    <div class="custom-list"></div>
+    <select class="add-select"><option value="proc">工序类</option><option value="red">🔴严禁</option><option value="yellow">🟡注意</option><option value="green">🟢极限</option><option value="qc">✅质控</option></select>
+    <input type="text" class="add-input" placeholder="输入防变形相关补充">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- ========== 工艺单生成器 ========== -->
+<div class="page" id="page-sheet">
+  <div class="page-header"><h2>📄 工艺单生成器</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  
+  <div class="info-box">💡 <b>使用说明</b>：填订单信息 → 添加零件行（板宽板长写文本如900~1200）→ 添加厚度（写实际板厚如2.34）→ 勾选本次需要的工序/注意事项/质控项（含自定义）→ 勾选刀具 → 点生成 → 打印</div>
+
+  <!-- 订单信息 -->
+  <h3 class="section-title">① 订单信息</h3>
+  <div class="form-row"><label>订单编号</label><input type="text" id="s-order" placeholder="如 WH-2025-001"></div>
+  <div class="form-row"><label>产品名称</label><input type="text" id="s-product" placeholder="如 幕墙雕刻板"></div>
+  <div class="form-row"><label>材质</label>
+    <select id="s-mat"><option>1100-H24</option><option>3003-H24</option></select>
+  </div>
+  <div class="form-row"><label>设备</label>
+    <select id="s-dev"><option>辉雕1645GT3 #1</option><option>辉雕1645GT3 #2</option><option>辉雕2060HT2 #1</option></select>
+  </div>
+  <div class="form-row"><label>操作员</label><input type="text" id="s-operator" placeholder="姓名"></div>
+  <div class="form-row"><label>是否开槽</label>
+    <select id="s-slot"><option>否</option><option>是（用Φ10/95°梯形刀）</option></select>
+  </div>
+
+  <!-- 零件清单 -->
+  <h3 class="section-title">② 零件清单 <button class="add-btn" onclick="addPartRow()">＋ 添加零件行</button></h3>
+  <table id="part-table">
+    <tr><th>序号</th><th>零件名称</th><th>板宽（文本）</th><th>板长（文本）</th><th>数量</th><th>批次</th><th>备注</th></tr>
+    <tr>
+      <td>1</td>
+      <td><input type="text" placeholder="如 立面A板" style="width:100px"></td>
+      <td><input type="text" placeholder="如 900~1200" style="width:100px"></td>
+      <td><input type="text" placeholder="如 1800~3000" style="width:100px"></td>
+      <td><input type="text" placeholder="数量" style="width:60px"></td>
+      <td><input type="text" placeholder="批次" style="width:60px"></td>
+      <td><input type="text" placeholder="备注" style="width:100px"></td>
+    </tr>
+  </table>
+
+  <!-- 厚度 -->
+  <h3 class="section-title">③ 板厚（写实际值，如2.34）<button class="add-btn" onclick="addThicknessRow()">＋ 添加厚度</button></h3>
+  <table id="thick-table">
+    <tr><th>序号</th><th>实际板厚(mm)</th><th>建议转速(rpm)</th><th>建议进给(mm/min)</th><th>吃刀深度(mm)</th></tr>
+    <tr>
+      <td>1</td>
+      <td><input type="text" placeholder="如 2.34（实际值）" style="width:130px" onchange="autoThick(this)"></td>
+      <td><input type="text" placeholder="自动算" style="width:80px" disabled></td>
+      <td><input type="text" placeholder="自动算" style="width:80px" disabled></td>
+      <td><input type="text" placeholder="自动算" style="width:80px" disabled></td>
+    </tr>
+  </table>
+
+  <!-- 刀具勾选 -->
+  <h3 class="section-title">④ 选择本次使用刀具（勾选用到的）</h3>
+  <div class="check-group" id="chk-tool"></div>
+
+  <!-- 勾选工序（预设+自定义） -->
+  <h3 class="section-title">⑤ 选择本次工序（勾选需要的，含自定义）</h3>
+  <div class="check-group" id="chk-proc"></div>
+
+  <!-- 勾选注意事项（预设+自定义，按红黄绿分组） -->
+  <h3 class="section-title">⑥ 选择注意事项（勾选需要的，含自定义）</h3>
+  <div class="check-group" id="chk-warn-red"></div>
+  <div class="check-group" id="chk-warn-yellow"></div>
+  <div class="check-group" id="chk-warn-green"></div>
+
+  <!-- 勾选质控（预设+自定义） -->
+  <h3 class="section-title">⑦ 选择质量控制项（勾选需要的，含自定义）</h3>
+  <div class="check-group" id="chk-qc"></div>
+
+  <div style="text-align:center;margin:24px 0">
+    <button class="btn-primary" onclick="generateSheet()">📋 生成工艺交底单</button>
+  </div>
+
+  <!-- 工艺单预览 -->
+  <div class="sheet-preview hidden" id="sheet-preview"></div>
+</div>
+
+<button class="print-btn hidden" id="print-btn" onclick="printSheet()">🖨️ 打印工艺单</button>
+
+<script>
+// ========== 页面导航 ==========
+function goHome(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('home').style.display='block'}
+function goPage(id){document.getElementById('home').style.display='none';document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');window.scrollTo(0,0);if(id==='sheet')refreshAllCheckboxes()}
+
+// ========== 自定义条目（localStorage，带类型） ==========
+function getCustom(module){return JSON.parse(localStorage.getItem('carve_custom_'+module)||'[]')}
+function saveCustom(module,list){localStorage.setItem('carve_custom_'+module,JSON.stringify(list))}
+
+function addCustom(btn){
+  var sec=btn.closest('.custom-section');
+  var mod=sec.dataset.module;
+  var inp=sec.querySelector('.add-input');
+  var sel=sec.querySelector('.add-select');
+  var val=inp.value.trim();
+  if(!val)return;
+  var type=sel.value;
+  var list=getCustom(mod);
+  list.push({text:val,type:type});
+  saveCustom(mod,list);
+  inp.value='';
+  renderCustom(sec);
+}
+
+function renderCustom(sec){
+  var mod=sec.dataset.module;
+  var list=getCustom(mod);
+  var container=sec.querySelector('.custom-list');
+  container.innerHTML='';
+  var typeLabels={proc:'工序',red:'严禁',yellow:'注意',green:'极限',qc:'质控'};
+  var typeClasses={proc:'ctype-proc',red:'ctype-red',yellow:'ctype-yellow',green:'ctype-green',qc:'ctype-qc'};
+  list.forEach(function(item,i){
+    var div=document.createElement('div');
+    div.className='custom-item';
+    var t=item.type||'proc';
+    var txt=item.text||item;
+    div.innerHTML='<span class="ctype '+typeClasses[t]+'">'+typeLabels[t]+'</span><span>'+txt+'</span><span class="del" onclick="delCustom(this,\''+mod+'\')">✕</span>';
+    container.appendChild(div);
+  });
+}
+
+function delCustom(el,mod){
+  var sec=document.querySelector('.custom-section[data-module="'+mod+'"]');
+  var list=getCustom(mod);
+  var items=sec.querySelectorAll('.custom-item');
+  for(var i=0;i<items.length;i++){if(items[i].contains(el)){list.splice(i,1);break}}
+  saveCustom(mod,list);
+  renderCustom(sec);
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.custom-section').forEach(function(sec){renderCustom(sec)});
+});
+
+// ========== 自定义条目 → 分类收集 ==========
+function getAllCustomByType(type){
+  var result=[];
+  var modules=['dev','tool','mat','proc','slot','clamp','chip','warn','qc','except','flat'];
+  modules.forEach(function(mod){
+    var list=getCustom(mod);
+    list.forEach(function(item){
+      var t=item.type||'proc';
+      var txt=item.text||item;
+      if(t===type)result.push(txt);
+    });
+  });
+  return result;
+}
+
+// ========== 板厚自动计算 ==========
+function autoThick(inp){
+  var t=parseFloat(inp.value);
+  var row=inp.closest('tr');
+  var cells=row.querySelectorAll('input');
+  if(isNaN(t)){for(var i=1;i<cells.length;i++)cells[i].value='';return}
+  var params={1.15:[22000,4500,0.25],1.5:[22000,4500,0.3],2.0:[20000,4000,0.4],2.5:[20000,3500,0.4],3.0:[18000,3000,0.5],4.0:[16000,2500,0.6],6.0:[13000,1800,0.8]};
+  var keys=Object.keys(params).map(Number).sort(function(a,b){return a-b});
+  var lo=keys[0],hi=keys[keys.length-1];
+  for(var i=0;i<keys.length-1;i++){if(t>=keys[i]&&t<=keys[i+1]){lo=keys[i];hi=keys[i+1];break}}
+  if(t<lo)lo=hi=keys[0];
+  if(t>hi)lo=hi=keys[keys.length-1];
+  var pLo=params[lo],pHi=params[hi];
+  var ratio=(t-lo)/(hi-lo||1);
+  cells[1].value=Math.round(pLo[0]+(pHi[0]-pLo[0])*ratio);
+  cells[2].value=Math.round((pLo[1]+(pHi[1]-pLo[1])*ratio)/100)*100;
+  cells[3].value=(pLo[2]+(pHi[2]-pLo[2])*ratio).toFixed(1);
+}
+
+// ========== 零件行 / 厚度行 ==========
+function addPartRow(){
+  var tbl=document.getElementById('part-table');
+  var n=tbl.rows.length;
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+n+'</td><td><input type="text" style="width:100px"></td><td><input type="text" placeholder="如 900~1200" style="width:100px"></td><td><input type="text" placeholder="如 1800~3000" style="width:100px"></td><td><input type="text" style="width:60px"></td><td><input type="text" style="width:60px"></td><td><input type="text" style="width:100px"></td>';
+  tbl.appendChild(tr);
+}
+function addThicknessRow(){
+  var tbl=document.getElementById('thick-table');
+  var n=tbl.rows.length;
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+n+'</td><td><input type="text" placeholder="实际板厚" style="width:130px" onchange="autoThick(this)"></td><td><input type="text" placeholder="自动算" style="width:80px" disabled></td><td><input type="text" placeholder="自动算" style="width:80px" disabled></td><td><input type="text" placeholder="自动算" style="width:80px" disabled></td>';
+  tbl.appendChild(tr);
+}
+
+// ========== 刀具清单 ==========
+var allTools=[
+  {name:'Φ8 主刀（切边/外轮廓）',group:'主刀'},
+  {name:'Φ4.5 副刀（角码孔/小孔）',group:'副刀'},
+  {name:'Φ10/95° 开槽刀（折边槽）',group:'开槽刀'}
+];
+
+// ========== 勾选列表（预设 + 自定义合并）==========
+function refreshAllCheckboxes(){
+  // ---- 刀具 ----
+  var cTool=document.getElementById('chk-tool');
+  cTool.innerHTML='';
+  allTools.forEach(function(tool){
+    var d=document.createElement('div');d.className='check-item';
+    var id='ct_'+tool.name.replace(/[^a-z0-9]/gi,'');
+    d.innerHTML='<input type="checkbox" id="'+id+'" value="'+tool.name+'"><label for="'+id+'">'+tool.name+'</label>';
+    cTool.appendChild(d);
+  });
+  getAllCustomByType('proc').forEach(function(t){
+    var d=document.createElement('div');d.className='check-item';
+    d.innerHTML='<input type="checkbox" checked id="ct_cust_'+t.replace(/[^a-z0-9]/gi,'')+'" value="'+t+'"><label for="ct_cust_'+t.replace(/[^a-z0-9]/gi,'')+'">'+t+'（自定义）</label>';
+    cTool.appendChild(d);
+  });
+
+  // ---- 工序 ----
+  var procs=[
+    'P-01 Radan排料→导入雕刻机',
+    'P-02 上料靠左下角定位',
+    'P-03 对刀/试切小样',
+    'P-04 首件检验（±0.1mm）',
+    'P-05 切边/外轮廓（Φ8主刀）',
+    'P-06 角码孔（Φ4.5副刀）',
+    'P-07 开槽（Φ10/95°梯形刀，预留1mm）',
+    'P-08 批量加工（每4~6张抽检）',
+    'P-09 下件标识平放',
+    'P-10 台面维护（每3月铣面）'
+  ];
+  getAllCustomByType('proc').forEach(function(t){procs.push(t)});
+  var c=document.getElementById('chk-proc');
+  c.innerHTML='';
+  procs.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cp_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cp_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';c.appendChild(d)});
+
+  // ---- 严禁 ----
+  var reds=[
+    '🔴 W-01 严禁未对刀即开切',
+    '🔴 W-02 严禁开槽刀切边（专刀专用）',
+    '🔴 W-03 严禁板面有铝屑未清即上板',
+    '🔴 W-04 严禁跳过首件检验',
+    '🔴 W-05 严禁未压牢即开雕',
+    '🔴 W-06 严禁切深＞1mm/刀'
+  ];
+  getAllCustomByType('red').forEach(function(t){reds.push('🔴 '+t)});
+  var cRed=document.getElementById('chk-warn-red');
+  cRed.innerHTML='<h4 style="color:#721c24">🔴 严禁条款</h4>';
+  if(reds.length===6)cRed.innerHTML+='<div class="empty-tip">（暂无自定义严禁条款）</div>';
+  reds.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cw_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cw_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';cRed.appendChild(d)});
+
+  // ---- 注意 ----
+  var yellows=[
+    '🟡 A-01 毛刺变大=换刀信号',
+    '🟡 A-02 转角处减速防过切',
+    '🟡 A-03 大板＞3000mm需2人上料',
+    '🟡 A-04 开槽深浅塞尺抽检±0.1mm',
+    '🟡 A-05 台面每班清屑+铺废料板',
+    '🟡 A-06 3003材质刀具磨损快',
+    '🟡 A-07 铝屑垫板找平台面'
+  ];
+  getAllCustomByType('yellow').forEach(function(t){yellows.push('🟡 '+t)});
+  var cYel=document.getElementById('chk-warn-yellow');
+  cYel.innerHTML='<h4 style="color:#856404">🟡 注意事项</h4>';
+  if(yellows.length===7)cYel.innerHTML+='<div class="empty-tip">（暂无自定义注意项）</div>';
+  yellows.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cw_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cw_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';cYel.appendChild(d)});
+
+  // ---- 极限 ----
+  var greens=[
+    '🟢 L-01 最小内角R4（常规）/ R2.25（极限）',
+    '🟢 L-02 最大板宽2000mm',
+    '🟢 L-03 最大板长6000mm',
+    '🟢 L-04 最大厚度6.0mm',
+    '🟢 L-05 精度±0.1mm',
+    '🟢 L-06 对角线内控≤1.0mm'
+  ];
+  getAllCustomByType('green').forEach(function(t){greens.push('🟢 '+t)});
+  var cGre=document.getElementById('chk-warn-green');
+  cGre.innerHTML='<h4 style="color:#155724">🟢 极限能力</h4>';
+  if(greens.length===6)cGre.innerHTML+='<div class="empty-tip">（暂无自定义极限项）</div>';
+  greens.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cw_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cw_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';cGre.appendChild(d)});
+
+  // ---- 质控 ----
+  var qcs=[
+    'Q-01 外形尺寸 ±0.1mm（首件+每4~6张）',
+    'Q-02 孔位精度 ±0.2mm（首件必检）',
+    'Q-03 对角线差 ≤1.0mm（每批次抽2张）',
+    'Q-04 切面质量 无拉伤无毛刺（首件+每10张）',
+    'Q-05 开槽深度 预留1.0mm±0.1mm（塞尺抽检）',
+    'Q-06 板面划伤 无可见划痕（逐张）',
+    'Q-07 台面平整度 ≤0.2mm/m²（每3月）'
+  ];
+  getAllCustomByType('qc').forEach(function(t){qcs.push(t)});
+  var c3=document.getElementById('chk-qc');
+  c3.innerHTML='';
+  qcs.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cq_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cq_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';c3.appendChild(d)});
+}
+
+// ========== 获取勾选文本 ==========
+function getCheckedText(containerId){
+  var container=document.getElementById(containerId);
+  if(!container)return [];
+  var checked=container.querySelectorAll('input[type="checkbox"]:checked');
+  return Array.from(checked).map(function(cb){return cb.value||cb.nextElementSibling.textContent});
+}
+
+// ========== 生成工艺单 ==========
+function generateSheet(){
+  var order=document.getElementById('s-order').value||'（未填）';
+  var product=document.getElementById('s-product').value||'（未填）';
+  var mat=document.getElementById('s-mat').value;
+  var dev=document.getElementById('s-dev').value;
+  var operator=document.getElementById('s-operator').value||'（未填）';
+  var slot=document.getElementById('s-slot').value;
+
+  // 零件清单
+  var parts=[];
+  document.querySelectorAll('#part-table tr').forEach(function(r,i){
+    if(i===0)return;
+    var c=r.querySelectorAll('input');
+    parts.push('<tr><td>'+(i)+'</td><td>'+(c[0].value||'-')+'</td><td>'+(c[1].value||'-')+'</td><td>'+(c[2].value||'-')+'</td><td>'+(c[3].value||'-')+'</td><td>'+(c[4].value||'-')+'</td><td>'+(c[5].value||'-')+'</td></tr>');
+  });
+
+  // 厚度
+  var thicks=[];
+  document.querySelectorAll('#thick-table tr').forEach(function(r,i){
+    if(i===0)return;
+    var c=r.querySelectorAll('input');
+    if(c[0].value)thicks.push('<tr><td>'+(i)+'</td><td>'+c[0].value+'</td><td>'+(c[1].value||'-')+'</td><td>'+(c[2].value||'-')+'</td><td>'+(c[3].value||'-')+'</td></tr>');
+  });
+
+  // 刀具
+  var tools=getCheckedText('chk-tool');
+
+  // 勾选项
+  var selProcs=getCheckedText('chk-proc');
+  var selReds=getCheckedText('chk-warn-red');
+  var selYellows=getCheckedText('chk-warn-yellow');
+  var selGreens=getCheckedText('chk-warn-green');
+  var selQcs=getCheckedText('chk-qc');
+
+  // 拼HTML
+  var html='<h2>幕墙铝单板 · 雕刻机工艺交底单</h2>';
+  html+='<table><tr><th style="width:100px">订单编号</th><td>'+order+'</td><th style="width:80px">材质</th><td>'+mat+'</td></tr>';
+  html+='<tr><th>产品名称</th><td>'+product+'</td><th>设备</th><td>'+dev+'</td></tr>';
+  html+='<tr><th>操作员</th><td>'+operator+'</td><th>开槽</th><td>'+slot+'</td></tr>';
+  html+='<tr><th>日期</th><td colspan="3">'+new Date().toLocaleDateString('zh-CN')+'</td></tr></table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">一、零件清单</h3>';
+  html+='<table><tr><th>序号</th><th>零件名称</th><th>板宽</th><th>板长</th><th>数量</th><th>批次</th><th>备注</th>'+parts.join('')+'</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">二、各厚度加工参数</h3>';
+  html+='<table><tr><th>序号</th><th>实际板厚</th><th>转速(rpm)</th><th>进给(mm/min)</th><th>吃刀深度(mm)</th>'+thicks.join('')+'</table>';
+
+  // 刀具
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">三、本次使用刀具</h3><table><tr><td>';
+  if(tools.length===0)html+='<span style="color:#999">未勾选</span>';
+  else html+=tools.map(function(t){return '<span class="tag tag-blue">'+t+'</span>'}).join(' ');
+  html+='</td></tr></table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">四、本次工序（含自定义）</h3><table>';
+  selProcs.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#721c24">五、🔴 严禁条款（含自定义）</h3><table>';
+  selReds.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#856404">六、🟡 注意事项（含自定义）</h3><table>';
+  selYellows.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#155724">七、🟢 极限能力（含自定义）</h3><table>';
+  selGreens.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">八、质量控制标准（含自定义）</h3><table>';
+  selQcs.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  // 签名
+  html+='<table style="margin-top:20px"><tr><th style="width:33%">编制</th><th style="width:33%">审核</th><th>批准</th></tr>';
+  html+='<tr><td style="height:40px"></td><td></td><td></td></tr></table>';
+
+  var prev=document.getElementById('sheet-preview');
+  prev.innerHTML=html;
+  prev.classList.remove('hidden');
+  document.getElementById('print-btn').classList.remove('hidden');
+  prev.scrollIntoView({behavior:'smooth'});
+}
+
+// ========== 打印 ==========
+function printSheet(){
+  document.body.classList.add('printing-sheet');
+  setTimeout(function(){
+    window.print();
+    setTimeout(function(){document.body.classList.remove('printing-sheet')},1000);
+  },100);
+}
+</script>
+</body>
+</html>

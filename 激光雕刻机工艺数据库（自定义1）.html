@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>激光雕刻机工艺数据库 · 辉雕HDS-6025</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f0f2f5;color:#222;line-height:1.6}
+  .topbar{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .topbar h1{font-size:20px;font-weight:700}
+  .topbar .sub{font-size:13px;opacity:.85}
+  .topbar .nav-right{display:flex;gap:10px}
+  .topbar .nav-right a{color:#fff;text-decoration:none;background:rgba(255,255,255,.15);padding:6px 14px;border-radius:6px;font-size:13px;transition:.2s}
+  .topbar .nav-right a:hover{background:rgba(255,255,255,.3)}
+  .home{padding:30px 24px;max-width:1200px;margin:0 auto}
+  .home h2{font-size:22px;margin-bottom:6px;color:#333}
+  .home .desc{color:#777;margin-bottom:24px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .card{background:#fff;border-radius:12px;padding:20px;cursor:pointer;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.06);border-left:5px solid #e74c3c}
+  .card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+  .card .icon{font-size:32px;margin-bottom:8px}
+  .card h3{font-size:16px;margin-bottom:4px;color:#333}
+  .card p{font-size:12px;color:#999}
+  .page{padding:24px;max-width:1100px;margin:0 auto;display:none}
+  .page.active{display:block}
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+  .page-header h2{font-size:20px;color:#333}
+  .page-header .back{background:#e74c3c;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-size:13px}
+  .page-header .back:hover{background:#c0392b}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;margin-bottom:16px;font-size:13px}
+  th{background:#e74c3c;color:#fff;padding:10px 12px;text-align:left;font-weight:600}
+  td{padding:9px 12px;border-bottom:1px solid #f0f0f0}
+  tr:nth-child(even){background:#fafafa}
+  tr:hover{background:#fef0f0}
+  .tip{background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+  .info-box{background:#e8f4fd;border:1px solid #bee5eb;color:#0c5460;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+  /* 自定义条目 */
+  .custom-section{background:#f8f9fa;border:1px dashed #ccc;border-radius:8px;padding:14px;margin-top:16px}
+  .custom-section h4{font-size:14px;color:#555;margin-bottom:10px}
+  .custom-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}
+  .custom-item:last-child{border-bottom:none}
+  .custom-item .del{color:#e74c3c;cursor:pointer;font-size:16px;padding:0 6px}
+  .custom-item .del:hover{font-weight:700}
+  .custom-item .ctype{font-size:11px;padding:1px 6px;border-radius:3px;margin-right:4px;font-weight:600}
+  .ctype-proc{background:#d1ecf1;color:#0c5460}
+  .ctype-red{background:#f8d7da;color:#721c24}
+  .ctype-yellow{background:#fff3cd;color:#856404}
+  .ctype-green{background:#d4edda;color:#155724}
+  .ctype-qc{background:#e2e3e5;color:#383d41}
+  .add-btn{background:#28a745;color:#fff;border:none;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:13px;margin-top:8px}
+  .add-btn:hover{background:#218838}
+  .add-input{width:50%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;margin-right:8px}
+  .add-select{width:120px;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;margin-right:8px}
+  /* 红黄绿标签 */
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px}
+  .tag-red{background:#f8d7da;color:#721c24}
+  .tag-yellow{background:#fff3cd;color:#856404}
+  .tag-green{background:#d4edda;color:#155724}
+  .tag-blue{background:#d1ecf1;color:#0c5460}
+  /* 表单 */
+  .form-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .form-row label{font-size:13px;color:#555;min-width:100px}
+  .form-row input,.form-row select{padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px}
+  .form-row input[type="text"]{width:200px}
+  .btn-primary{background:#e74c3c;color:#fff;border:none;padding:10px 24px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600}
+  .btn-primary:hover{background:#c0392b}
+  /* 勾选列表 */
+  .check-group{background:#fff;border-radius:8px;padding:14px;margin-bottom:12px;max-height:400px;overflow-y:auto}
+  .check-group h4{font-size:14px;color:#333;margin-bottom:8px}
+  .check-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:13px}
+  .check-item input[type="checkbox"]{margin-top:3px}
+  .check-item label{cursor:pointer;flex:1}
+  .check-item label:hover{color:#e74c3c}
+  /* 工艺单预览 */
+  .sheet-preview{background:#fff;padding:30px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:800px;margin:0 auto}
+  .sheet-preview h2{text-align:center;font-size:18px;margin-bottom:16px;border-bottom:2px solid #e74c3c;padding-bottom:10px}
+  .sheet-preview table{font-size:12px}
+  .sheet-preview th{background:#e74c3c;padding:6px 8px}
+  .sheet-preview td{padding:5px 8px}
+  .print-btn{position:fixed;bottom:24px;right:24px;background:#e74c3c;color:#fff;border:none;padding:14px 28px;border-radius:50px;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(231,76,60,.4);z-index:99}
+  .print-btn:hover{background:#c0392b}
+  /* 打印样式 */
+  @media print{
+    body *{visibility:hidden}
+    .sheet-preview,.sheet-preview *{visibility:visible}
+    .sheet-preview{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none;padding:15mm}
+    .print-btn{display:none!important}
+    .page-header,.back,.nav-right,.topbar,.home,.grid,.card{display:none!important}
+    @page{margin:15mm;size:A4 portrait}
+  }
+  .red-row{background:#fdf2f2}
+  .yellow-row{background:#fffbe6}
+  .green-row{background:#f0faf0}
+  .hidden{display:none}
+  .section-title{margin:14px 0 8px;font-size:15px;color:#333;border-left:4px solid #e74c3c;padding-left:8px}
+  .empty-tip{color:#999;font-size:12px;font-style:italic;padding:4px 0}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="topbar">
+  <div>
+    <h1>🔥 激光雕刻机工艺数据库</h1>
+    <div class="sub">辉雕 HDS-6025 · 6000W光纤 · 幕墙铝单板专用</div>
+  </div>
+  <div class="nav-right">
+    <a href="#" onclick="goHome()">🏠 首页</a>
+    <a href="#" onclick="goPage('sheet')">📋 出工艺单</a>
+  </div>
+</div>
+
+<!-- 首页 -->
+<div class="home" id="home">
+  <h2>选择模块查看 / 编辑</h2>
+  <div class="desc">每个模块都可自定义添加内容，添加时选择类型，生成工艺单时可勾选需要的部分。数据保存在浏览器本地，关闭不丢失。</div>
+  <div class="grid">
+    <div class="card" onclick="goPage('dev')"><div class="icon">🏭</div><h3>设备信息</h3><p>辉雕HDS-6025，6000W光纤，双交换台</p></div>
+    <div class="card" onclick="goPage('gas')"><div class="icon">💨</div><h3>气体与光学</h3><p>压缩空气，焦点，光斑，吹气</p></div>
+    <div class="card" onclick="goPage('mat')"><div class="icon">📐</div><h3>材质与厚度</h3><p>1100H24/3003H24，1.0~6.0mm</p></div>
+    <div class="card" onclick="goPage('proc')"><div class="icon">📋</div><h3>工序工艺库</h3><p>9道工序，可自定义添加</p></div>
+    <div class="card" onclick="goPage('prog')"><div class="icon">🧩</div><h3>排版与编程</h3><p>Radan→DXF→柏楚E6</p></div>
+    <div class="card" onclick="goPage('clamp')"><div class="icon">📏</div><h3>装夹与排渣</h3><p>无夹具摆板，高压吹气</p></div>
+    <div class="card" onclick="goPage('warn')"><div class="icon">⚠️</div><h3>注意事项与禁忌</h3><p>🔴严禁 🟡注意 🟢极限</p></div>
+    <div class="card" onclick="goPage('qc')"><div class="icon">✅</div><h3>质量控制</h3><p>精度±0.1，对角，挂渣，微连</p></div>
+    <div class="card" onclick="goPage('flat')"><div class="icon">🔧</div><h3>防变形与整平</h3><p>密孔变形→外协或三辊弯圆机整平</p></div>
+    <div class="card" onclick="goPage('except')"><div class="icon">🚨</div><h3>异常处理</h3><p>变形/烧角/挂渣/精度跳</p></div>
+    <div class="card" onclick="goPage('divide')"><div class="icon">🔀</div><h3>与雕刻机分工</h3><p>谁闲谁干，急单优先</p></div>
+    <div class="card" style="border-left-color:#e74c3c;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff" onclick="goPage('sheet')">
+      <div class="icon">📄</div><h3 style="color:#fff">工艺单生成器</h3><p style="color:rgba(255,255,255,.85)">填表单→勾选内容→生成→打印</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 各模块页面 ========== -->
+
+<!-- 设备信息 -->
+<div class="page" id="page-dev">
+  <div class="page-header"><h2>🏭 设备信息</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <div class="info-box">💡 以下为设备出厂参数，自定义添加的内容会出现在「出工艺单」的勾选区。</div>
+  <table>
+    <tr><th>项目</th><th>参数</th></tr>
+    <tr><td>设备型号</td><td>辉雕 HDS-6025</td></tr>
+    <tr><td>激光器</td><td>光纤激光器 6000W（6kW）</td></tr>
+    <tr><td>波长</td><td>1064nm</td></tr>
+    <tr><td>工作台</td><td>双交换工作台</td></tr>
+    <tr><td>机械坐标 X</td><td>最大约 6044mm</td></tr>
+    <tr><td>机械坐标 Y</td><td>最大约 2527mm</td></tr>
+    <tr><td>有效幅面</td><td>6000 × 2500 mm</td></tr>
+    <tr><td>辅助气体</td><td>压缩空气（压力≥0.8MPa）</td></tr>
+    <tr><td>控制系统</td><td>柏楚 E6</td></tr>
+    <tr><td>排版软件</td><td>Radan（导DXF至E6）</td></tr>
+    <tr><td>适用材质</td><td>1100H24 / 3003H24 铝板</td></tr>
+    <tr><td>厚度范围</td><td>1.0 ~ 6.0 mm（6mm稳态）</td></tr>
+    <tr><td>设备精度</td><td>±0.1 mm</td></tr>
+    <tr><td>装夹方式</td><td>无专用夹具，人工摆板靠基准角</td></tr>
+    <tr><td>上下料</td><td>普通板1人，大板2人</td></tr>
+  </table>
+  <div class="custom-section" data-module="dev">
+    <h4>➕ 自定义条目（选择类型后添加，会出现在工艺单勾选区）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="输入要添加的内容，如：激光头型号、冷却方式等">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 气体与光学 -->
+<div class="page" id="page-gas">
+  <div class="page-header"><h2>💨 气体与光学</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>项目</th><th>参数/说明</th></tr>
+    <tr><td>辅助气体</td><td>压缩空气</td></tr>
+    <tr><td>气源压力要求</td><td>≥ 0.8 MPa（现场气源）</td></tr>
+    <tr><td>切割气压调节</td><td>按板厚调，见"材质与厚度"表</td></tr>
+    <tr><td>激光器类型</td><td>光纤激光器</td></tr>
+    <tr><td>波长</td><td>1064 nm</td></tr>
+    <tr><td>理论光斑直径</td><td>≈ 0.1 ~ 0.15 mm</td></tr>
+    <tr><td>理论最小切缝</td><td>≈ 光斑直径（≈0.1mm）</td></tr>
+    <tr><td>实用最小方孔</td><td>≥ 1.5 mm（建议值）</td></tr>
+    <tr><td>焦点位置</td><td>按板厚设，见"材质与厚度"表</td></tr>
+    <tr><td>吹气方式</td><td>高压同轴吹气（切割头内置）</td></tr>
+    <tr><td>带膜作业</td><td>❌ 否，全撕膜切</td></tr>
+  </table>
+  <div class="custom-section" data-module="gas">
+    <h4>➕ 自定义条目</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="输入要添加的气体/光学参数">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 材质与厚度 -->
+<div class="page" id="page-mat">
+  <div class="page-header"><h2>📐 材质与厚度 · 切割参数表</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <div class="tip">⚠️ 以下为6kW光纤切铝的<b>行业通用起步值</b>（标黄），你们柏楚E6里"通用设置好了"就以存的文件为主，实际参数请对照机器校准后覆盖。<b>板厚请写实际测量值</b>（如标称2.5实际2.34）。</div>
+  <table>
+    <tr><th>实际板厚(mm)</th><th>功率%</th><th>速度(m/min)</th><th>气压(MPa)</th><th>焦点(mm)</th><th>吃透余量(mm)</th><th>备注</th></tr>
+    <tr style="background:#fff3cd"><td>1.0</td><td>60~70%</td><td>8~10</td><td>0.6~0.8</td><td>0（板面）</td><td>+0.2</td><td>待校</td></tr>
+    <tr style="background:#fff3cd"><td>1.5</td><td>65~75%</td><td>6~8</td><td>0.6~0.8</td><td>0</td><td>+0.2</td><td>待校</td></tr>
+    <tr style="background:#fff3cd"><td>2.0</td><td>70~80%</td><td>4~6</td><td>0.7~0.9</td><td>+0.5板厚</td><td>+0.3</td><td>待校</td></tr>
+    <tr style="background:#fff3cd"><td>2.5</td><td>75~85%</td><td>3~4.5</td><td>0.8~1.0</td><td>+1.0</td><td>+0.3</td><td>待校</td></tr>
+    <tr style="background:#fff3cd"><td>3.0</td><td>80~90%</td><td>2.5~3.5</td><td>0.9~1.1</td><td>+1.5</td><td>+0.5</td><td>待校</td></tr>
+    <tr style="background:#fff3cd"><td>4.0</td><td>85~95%</td><td>1.5~2.5</td><td>1.0~1.2</td><td>+2.0</td><td>+0.5</td><td>待校</td></tr>
+    <tr style="background:#fff3cd"><td>6.0</td><td>90~100%</td><td>0.8~1.2</td><td>1.1~1.3</td><td>+3.0</td><td>+0.5</td><td>稳</td></tr>
+  </table>
+  <div class="info-box">📌 <b>材质说明</b>：1100H24（软料，切面亮）/ 3003H24（略硬，注意毛刺）。两者参数可通用，3003建议气压取上限。</div>
+  <div class="custom-section" data-module="mat">
+    <h4>➕ 自定义条目（如特殊材质、实测参数记录等）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="例如：实测2.34mm板，功率72%，速度5.2m/min，气压0.78MPa">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 工序工艺库 -->
+<div class="page" id="page-proc">
+  <div class="page-header"><h2>📋 工序工艺库</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <div class="info-box">💡 每条工序有唯一编号，生成工艺单时可勾选本次需要的工序。自定义添加的工序也带checkbox。</div>
+  <table>
+    <tr><th>编号</th><th>工序名称</th><th>工艺要点</th><th>注意事项</th></tr>
+    <tr><td><b>P-01</b></td><td>Radan排料</td><td>Radan排版→导出DXF→导入柏楚E6</td><td>共边切割省时省气</td></tr>
+    <tr><td><b>P-02</b></td><td>参数调取</td><td>按实际板厚选对应参数文件</td><td>确认是实际厚度非标称</td></tr>
+    <tr><td><b>P-03</b></td><td>上料摆板</td><td>人工抬板，靠左后角对齐台面基准刻线</td><td>无夹具，靠自重+吹气稳压</td></tr>
+    <tr><td><b>P-04</b></td><td>对焦点/试切</td><td>自动对焦→试切小样→检查切面质量</td><td>每班开工前必做</td></tr>
+    <tr><td><b>P-05</b></td><td>首件检验</td><td>量外形/孔位/对角，确认±0.1mm</td><td>首件合格方可批量</td></tr>
+    <tr><td><b>P-06</b></td><td>批量切割</td><td>双交换台连续作业，一人上下料</td><td>大板2人协作</td></tr>
+    <tr><td><b>P-07</b></td><td>尖角/微连处理</td><td>柏楚设尖角减速+微连接0.1mm</td><td>R＜1尖角必留微连</td></tr>
+    <tr><td><b>P-08</b></td><td>下件敲渣</td><td>切完敲掉挂渣，检查烧角</td><td>不带膜切，无焦膜问题</td></tr>
+    <tr><td><b>P-09</b></td><td>密孔整平</td><td>孔率＞30%或阵列小孔→切完必翘→外协或三辊弯圆机整平</td><td>密孔件必标注</td></tr>
+    <tr><td><b>P-10</b></td><td>台面清渣</td><td>每班清理台面铝渣，铺废料板/钢丝网防划伤</td><td>台面平整度影响摆板基准</td></tr>
+  </table>
+  <div class="custom-section" data-module="proc">
+    <h4>➕ 添加自定义工序（选择类型 → 输入内容 → 添加）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="如：切完必须撕膜检查、拍首件照片等">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 排版与编程 -->
+<div class="page" id="page-prog">
+  <div class="page-header"><h2>🧩 排版与编程</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>项目</th><th>说明</th></tr>
+    <tr><td>排版软件</td><td>Radan（与公司冲床/雕刻机统一）</td></tr>
+    <tr><td>图纸来源</td><td>单独CAD → DXF → 柏楚E6</td></tr>
+    <tr><td>中间格式</td><td>DXF（Radan导出）</td></tr>
+    <tr><td>控制系统</td><td>柏楚 E6（生成机器语言）</td></tr>
+    <tr><td>共边切割</td><td>Radan套料时启用共边，节省时间约20%</td></tr>
+    <tr><td>引入/引出线</td><td>柏楚E6自动生成，尖角处设微连接</td></tr>
+    <tr><td>余料管理</td><td>Radan余料报表，大于300×300编码入库</td></tr>
+  </table>
+  <div class="custom-section" data-module="prog">
+    <h4>➕ 自定义条目</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="输入排版/编程相关补充">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 装夹与排渣 -->
+<div class="page" id="page-clamp">
+  <div class="page-header"><h2>📏 装夹与排渣</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>项目</th><th>说明</th></tr>
+    <tr><td>装夹方式</td><td>无专用夹具，人工摆板</td></tr>
+    <tr><td>定位基准</td><td>靠左后角对齐台面基准刻线</td></tr>
+    <tr><td>稳压方式</td><td>板自重 + 切割头高压吹气辅助</td></tr>
+    <tr><td>排渣方式</td><td>高压同轴吹气（切割头内置），渣落台下收集盒</td></tr>
+    <tr><td>台面保护</td><td>铺废料板或钢丝网，防台面铝渣划伤板面</td></tr>
+    <tr><td>上下料</td><td>普通板1人，大板/重板2人</td></tr>
+    <tr><td>双交换</td><td>切割区与上下料区分离，节省等待时间</td></tr>
+  </table>
+  <div class="custom-section" data-module="clamp">
+    <h4>➕ 自定义条目</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="输入装夹/排渣相关补充">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 注意事项与禁忌 -->
+<div class="page" id="page-warn">
+  <div class="page-header"><h2>⚠️ 注意事项与禁忌</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <div class="tip">🔴 严禁 = 绝对不能做 | 🟡 注意 = 要留心 | 🟢 极限 = 设备能力边界。自定义添加时选类型，会自动归到对应颜色区。</div>
+  
+  <h3 style="margin:12px 0 8px;color:#721c24">🔴 严禁条款</h3>
+  <table class="red-row">
+    <tr><th>编号</th><th>内容</th></tr>
+    <tr><td>W-01</td><td>严禁带膜切割（膜会焦糊粘边，影响切面）</td></tr>
+    <tr><td>W-02</td><td>严禁未对齐基准角直接开切</td></tr>
+    <tr><td>W-03</td><td>严禁密孔件（孔率＞30%）切完不整平直接流转</td></tr>
+    <tr><td>W-04</td><td>严禁跳过首件检验直接批量</td></tr>
+    <tr><td>W-05</td><td>严禁气压不足（＜0.6MPa）强行切割</td></tr>
+    <tr><td>W-06</td><td>严禁手伸入切割区（激光致命危险）</td></tr>
+  </table>
+
+  <h3 style="margin:12px 0 8px;color:#856404">🟡 注意事项</h3>
+  <table class="yellow-row">
+    <tr><th>编号</th><th>内容</th></tr>
+    <tr><td>A-01</td><td>压缩空气每日排水（水进管路→切面带水纹）</td></tr>
+    <tr><td>A-02</td><td>尖角＜30°必设微连接0.1mm，防过烧</td></tr>
+    <tr><td>A-03</td><td>台面每班清渣，铺废料板防划伤</td></tr>
+    <tr><td>A-04</td><td>大板（＞3000mm）建议2人摆板对基准</td></tr>
+    <tr><td>A-05</td><td>3003材质气压取上限，防挂渣</td></tr>
+    <tr><td>A-06</td><td>交换台切换时确认另一台无人员操作</td></tr>
+    <tr><td>A-07</td><td>挂渣用锤轻敲，禁大力砸（伤板面）</td></tr>
+  </table>
+
+  <h3 style="margin:12px 0 8px;color:#155724">🟢 极限能力</h3>
+  <table class="green-row">
+    <tr><th>编号</th><th>项目</th><th>极限值</th></tr>
+    <tr><td>L-01</td><td>最大厚度</td><td>6.0mm（稳），未试更厚</td></tr>
+    <tr><td>L-02</td><td>理论最小切缝</td><td>≈光斑 0.1~0.15mm</td></tr>
+    <tr><td>L-03</td><td>实用最小方孔</td><td>≥ 1.5mm</td></tr>
+    <tr><td>L-04</td><td>尖角处理</td><td>＜30°留微连，下机断离</td></tr>
+    <tr><td>L-05</td><td>最大幅面</td><td>6000×2500mm（未加工过极限件）</td></tr>
+    <tr><td>L-06</td><td>设备精度</td><td>±0.1mm</td></tr>
+    <tr><td>L-07</td><td>密孔变形阈值</td><td>孔距＜2×孔径 且 阵列＞50个 → 必变形</td></tr>
+  </table>
+
+  <div class="custom-section" data-module="warn">
+    <h4>➕ 添加自定义条款（选择类型 → 输入内容 → 添加）</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="proc">工序类</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="如：严禁|未戴护目镜操作">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 质量控制 -->
+<div class="page" id="page-qc">
+  <div class="page-header"><h2>✅ 质量控制标准</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>编号</th><th>检验项目</th><th>标准</th><th>方法</th><th>频次</th></tr>
+    <tr><td>Q-01</td><td>外形尺寸</td><td>±0.1mm</td><td>卷尺/游标</td><td>首件+每5张抽检</td></tr>
+    <tr><td>Q-02</td><td>孔位精度</td><td>±0.1mm</td><td>模板比对</td><td>首件必检</td></tr>
+    <tr><td>Q-03</td><td>对角线差</td><td>≤0.5mm（内控）/ ≤1.0mm（设备标称）</td><td>拉尺</td><td>每批次抽2张</td></tr>
+    <tr><td>Q-04</td><td>切面质量</td><td>无挂渣/无烧角/无锥度过大</td><td>目视+手摸</td><td>首件+每10张</td></tr>
+    <tr><td>Q-05</td><td>尖角完整性</td><td>无过烧、微连断离整齐</td><td>目视+放大镜</td><td>首件必检</td></tr>
+    <tr><td>Q-06</td><td>板面划伤</td><td>无可见划痕（台面铝渣造成）</td><td>目视</td><td>下件时逐张</td></tr>
+    <tr><td>Q-07</td><td>整平后平面度</td><td>≤1.5mm/m²（密孔件整平后）</td><td>直尺+塞尺</td><td>整平后全检</td></tr>
+  </table>
+  <div class="custom-section" data-module="qc">
+    <h4>➕ 添加自定义检验项</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="qc">✅质控</option>
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+    </select>
+    <input type="text" class="add-input" placeholder="如：挂渣厚度≤0.3mm、切面粗糙度等">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 防变形与整平 -->
+<div class="page" id="page-flat">
+  <div class="page-header"><h2>🔧 防变形与整平</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>板长/类型</th><th>变形风险</th><th>防变形策略</th></tr>
+    <tr><td>≤2000mm 普通板</td><td>低</td><td>正常切割，无需特殊处理</td></tr>
+    <tr><td>2000~4000mm</td><td>中</td><td>对称切割（从中间向两端），首件查对角</td></tr>
+    <tr><td>4000~6000mm</td><td>中高</td><td>对称切割+分段跳切+每切1m检查</td></tr>
+    <tr><td>密孔板（孔率＞30%）</td><td>高</td><td>切完必翘→外协或三辊弯圆机整平</td></tr>
+    <tr><td>阵列小孔（＞50个）</td><td>高</td><td>间隔跳切+整平工序必介入</td></tr>
+  </table>
+  <div class="info-box">📌 <b>整平方式</b>：外协或三辊弯圆机反向弯圆整平。整平后平面度≤1.5mm/m²。</div>
+  <div class="custom-section" data-module="flat">
+    <h4>➕ 自定义条目</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="输入防变形/整平相关补充">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 异常处理 -->
+<div class="page" id="page-except">
+  <div class="page-header"><h2>🚨 异常处理</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>编号</th><th>异常现象</th><th>可能原因</th><th>处理对策</th></tr>
+    <tr><td>E-01</td><td>切面挂渣严重</td><td>气压不足/焦点偏移/功率偏低</td><td>调高气压→校焦点→加功率</td></tr>
+    <tr><td>E-02</td><td>尖角过烧</td><td>未设尖角减速/微连</td><td>柏楚里加微连0.1mm+降速</td></tr>
+    <tr><td>E-03</td><td>密孔板翘曲</td><td>热累积变形</td><td>间隔跳切→切完外协或三辊整平</td></tr>
+    <tr><td>E-04</td><td>尺寸偏大/偏小</td><td>焦点错/参数文件选错板厚</td><td>重对焦点→核对实际板厚</td></tr>
+    <tr><td>E-05</td><td>板面划伤</td><td>台面铝渣未清</td><td>清渣+铺废料板/钢丝网</td></tr>
+    <tr><td>E-06</td><td>切割中途断光</td><td>激光器过热/保护镜脏</td><td>停机冷却→检查保护镜→报修</td></tr>
+  </table>
+  <div class="custom-section" data-module="except">
+    <h4>➕ 添加自定义异常及对策</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="如：异常现象|可能原因|处理对策">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- 与雕刻机分工 -->
+<div class="page" id="page-divide">
+  <div class="page-header"><h2>🔀 与雕刻机分工规则</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  <table>
+    <tr><th>项目</th><th>激光切（优先）</th><th>雕刻机切（优先）</th></tr>
+    <tr><td>内角R</td><td>R＜4、尖角、异形</td><td>R≥4 常规轮廓</td></tr>
+    <tr><td>方孔/窄缝</td><td>方孔＜10mm、窄缝＜6mm</td><td>方孔≥10mm</td></tr>
+    <tr><td>密集小孔</td><td>阵列孔、百叶窗</td><td>不适用</td></tr>
+    <tr><td>急单插队</td><td>谁闲谁干，急单优先激光</td><td>同上</td></tr>
+    <tr><td>常规外轮廓</td><td>能做但不优先</td><td>主力干这个</td></tr>
+    <tr><td>开槽</td><td>不做（无开槽刀）</td><td>专用开槽刀Φ10/95°</td></tr>
+    <tr><td>角码孔</td><td>能做</td><td>Φ4.5副刀主力</td></tr>
+  </table>
+  <div class="info-box">📌 <b>核心原则</b>：雕刻机做得来的常规单，优先雕刻机；雕刻机来不及/做不来（R＜4、密孔、尖角、急单），全部转激光。谁闲谁干，不卡死。</div>
+  <div class="custom-section" data-module="divide">
+    <h4>➕ 添加自定义分工规则</h4>
+    <div class="custom-list"></div>
+    <select class="add-select" data-target="ctype">
+      <option value="proc">工序类</option>
+      <option value="red">🔴严禁</option>
+      <option value="yellow">🟡注意</option>
+      <option value="green">🟢极限</option>
+      <option value="qc">✅质控</option>
+    </select>
+    <input type="text" class="add-input" placeholder="输入分工相关补充">
+    <button class="add-btn" onclick="addCustom(this)">添加</button>
+  </div>
+</div>
+
+<!-- ========== 工艺单生成器 ========== -->
+<div class="page" id="page-sheet">
+  <div class="page-header"><h2>📄 工艺单生成器</h2><button class="back" onclick="goHome()">← 返回首页</button></div>
+  
+  <div class="info-box">💡 <b>使用说明</b>：填订单信息 → 添加零件行（板宽板长写文本如900~1200）→ 添加厚度（写实际板厚如2.34）→ 勾选本次需要的工序/注意事项/质控项（含你自定义添加的）→ 点生成 → 打印</div>
+
+  <!-- 订单信息 -->
+  <h3 class="section-title">① 订单信息</h3>
+  <div class="form-row"><label>订单编号</label><input type="text" id="s-order" placeholder="如 WH-2025-001"></div>
+  <div class="form-row"><label>产品名称</label><input type="text" id="s-product" placeholder="如 幕墙激光切割板"></div>
+  <div class="form-row"><label>材质</label>
+    <select id="s-mat"><option>1100-H24</option><option>3003-H24</option></select>
+  </div>
+  <div class="form-row"><label>设备</label>
+    <select id="s-dev"><option>辉雕HDS-6025 #1</option></select>
+  </div>
+  <div class="form-row"><label>操作员</label><input type="text" id="s-operator" placeholder="姓名"></div>
+
+  <!-- 零件清单 -->
+  <h3 class="section-title">② 零件清单 <button class="add-btn" onclick="addPartRow()">＋ 添加零件行</button></h3>
+  <table id="part-table">
+    <tr><th>序号</th><th>零件名称</th><th>板宽（文本）</th><th>板长（文本）</th><th>数量</th><th>批次</th><th>备注</th></tr>
+    <tr>
+      <td>1</td>
+      <td><input type="text" placeholder="如 立面A板" style="width:100px"></td>
+      <td><input type="text" placeholder="如 900~1200" style="width:100px"></td>
+      <td><input type="text" placeholder="如 1800~3000" style="width:100px"></td>
+      <td><input type="text" placeholder="数量" style="width:60px"></td>
+      <td><input type="text" placeholder="批次" style="width:60px"></td>
+      <td><input type="text" placeholder="备注" style="width:100px"></td>
+    </tr>
+  </table>
+
+  <!-- 厚度 -->
+  <h3 class="section-title">③ 板厚（写实际值，如2.34）<button class="add-btn" onclick="addThicknessRow()">＋ 添加厚度</button></h3>
+  <table id="thick-table">
+    <tr><th>序号</th><th>实际板厚(mm)</th><th>建议功率%</th><th>建议速度</th><th>气压(MPa)</th><th>焦点(mm)</th></tr>
+    <tr>
+      <td>1</td>
+      <td><input type="text" placeholder="如 2.34（实际值）" style="width:130px" onchange="autoThick(this)"></td>
+      <td><input type="text" placeholder="自动算" style="width:80px" disabled></td>
+      <td><input type="text" placeholder="自动算" style="width:80px" disabled></td>
+      <td><input type="text" placeholder="自动算" style="width:80px" disabled></td>
+      <td><input type="text" placeholder="自动算" style="width:80px" disabled></td>
+    </tr>
+  </table>
+
+  <!-- 勾选工序（预设+自定义） -->
+  <h3 class="section-title">④ 选择本次工序（勾选需要的，含自定义）</h3>
+  <div class="check-group" id="chk-proc"></div>
+
+  <!-- 勾选注意事项（预设+自定义，按红黄绿分组） -->
+  <h3 class="section-title">⑤ 选择注意事项（勾选需要的，含自定义）</h3>
+  <div class="check-group" id="chk-warn-red"></div>
+  <div class="check-group" id="chk-warn-yellow"></div>
+  <div class="check-group" id="chk-warn-green"></div>
+
+  <!-- 勾选质控（预设+自定义） -->
+  <h3 class="section-title">⑥ 选择质量控制项（勾选需要的，含自定义）</h3>
+  <div class="check-group" id="chk-qc"></div>
+
+  <div style="text-align:center;margin:24px 0">
+    <button class="btn-primary" onclick="generateSheet()">📋 生成工艺交底单</button>
+  </div>
+
+  <!-- 工艺单预览 -->
+  <div class="sheet-preview hidden" id="sheet-preview"></div>
+</div>
+
+<button class="print-btn hidden" id="print-btn" onclick="printSheet()">🖨️ 打印工艺单</button>
+
+<script>
+// ========== 页面导航 ==========
+function goHome(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('home').style.display='block'}
+function goPage(id){document.getElementById('home').style.display='none';document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');window.scrollTo(0,0);if(id==='sheet')refreshAllCheckboxes()}
+
+// ========== 自定义条目（localStorage，带类型） ==========
+// 类型：proc=工序, red=严禁, yellow=注意, green=极限, qc=质控
+// 存储格式：{text: "...", type: "proc"}
+function getCustom(module){return JSON.parse(localStorage.getItem('laser_custom_'+module)||'[]')}
+function saveCustom(module,list){localStorage.setItem('laser_custom_'+module,JSON.stringify(list))}
+
+function addCustom(btn){
+  var sec=btn.closest('.custom-section');
+  var mod=sec.dataset.module;
+  var inp=sec.querySelector('.add-input');
+  var sel=sec.querySelector('.add-select');
+  var val=inp.value.trim();
+  if(!val)return;
+  var type=sel.value;
+  var list=getCustom(mod);
+  list.push({text:val,type:type});
+  saveCustom(mod,list);
+  inp.value='';
+  renderCustom(sec);
+}
+
+function renderCustom(sec){
+  var mod=sec.dataset.module;
+  var list=getCustom(mod);
+  var container=sec.querySelector('.custom-list');
+  container.innerHTML='';
+  var typeLabels={proc:'工序',red:'严禁',yellow:'注意',green:'极限',qc:'质控'};
+  var typeClasses={proc:'ctype-proc',red:'ctype-red',yellow:'ctype-yellow',green:'ctype-green',qc:'ctype-qc'};
+  list.forEach(function(item,i){
+    var div=document.createElement('div');
+    div.className='custom-item';
+    var t=item.type||'proc';
+    var txt=item.text||item; // 兼容旧格式
+    div.innerHTML='<span class="ctype '+typeClasses[t]+'">'+typeLabels[t]+'</span><span>'+txt+'</span><span class="del" onclick="delCustom(this,\''+mod+'\')">✕</span>';
+    container.appendChild(div);
+  });
+}
+
+function delCustom(el,mod){
+  var sec=document.querySelector('.custom-section[data-module="'+mod+'"]');
+  var list=getCustom(mod);
+  var items=sec.querySelectorAll('.custom-item');
+  for(var i=0;i<items.length;i++){if(items[i].contains(el)){list.splice(i,1);break}}
+  saveCustom(mod,list);
+  renderCustom(sec);
+}
+
+// 页面加载时渲染所有自定义
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.custom-section').forEach(function(sec){renderCustom(sec)});
+});
+
+// ========== 自定义条目 → 分类收集 ==========
+function getAllCustomByType(type){
+  // 遍历所有模块的自定义，按类型收集
+  var result=[];
+  var modules=['dev','gas','mat','proc','prog','clamp','warn','qc','flat','except','divide'];
+  modules.forEach(function(mod){
+    var list=getCustom(mod);
+    list.forEach(function(item){
+      var t=item.type||'proc';
+      var txt=item.text||item;
+      if(t===type)result.push(txt);
+    });
+  });
+  return result;
+}
+
+// ========== 板厚自动计算 ==========
+function autoThick(inp){
+  var t=parseFloat(inp.value);
+  var row=inp.closest('tr');
+  var cells=row.querySelectorAll('input');
+  if(isNaN(t)){cells.forEach(function(c,i){if(i>1)c.value=''});return}
+  var params={1.0:[65,9,0.7,0],1.5:[70,7,0.7,0],2.0:[75,5,0.8,1],2.5:[80,3.8,0.9,1],3.0:[85,3,1.0,1.5],4.0:[90,2,1.1,2],6.0:[95,1,1.2,3]};
+  var keys=Object.keys(params).map(Number).sort(function(a,b){return a-b});
+  var lo=keys[0],hi=keys[keys.length-1];
+  for(var i=0;i<keys.length-1;i++){if(t>=keys[i]&&t<=keys[i+1]){lo=keys[i];hi=keys[i+1];break}}
+  if(t<lo)lo=hi=keys[0];
+  if(t>hi)lo=hi=keys[keys.length-1];
+  var pLo=params[lo],pHi=params[hi];
+  var ratio=(t-lo)/(hi-lo||1);
+  cells[1].value=Math.round(pLo[0]+(pHi[0]-pLo[0])*ratio);
+  cells[2].value=(pLo[1]+(pHi[1]-pLo[1])*ratio).toFixed(1);
+  cells[3].value=(pLo[2]+(pHi[2]-pLo[2])*ratio).toFixed(1);
+  cells[4].value=(pLo[3]+(pHi[3]-pLo[3])*ratio).toFixed(1);
+}
+
+// ========== 零件行 / 厚度行 ==========
+function addPartRow(){
+  var tbl=document.getElementById('part-table');
+  var n=tbl.rows.length;
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+n+'</td><td><input type="text" style="width:100px"></td><td><input type="text" placeholder="如 900~1200" style="width:100px"></td><td><input type="text" placeholder="如 1800~3000" style="width:100px"></td><td><input type="text" style="width:60px"></td><td><input type="text" style="width:60px"></td><td><input type="text" style="width:100px"></td>';
+  tbl.appendChild(tr);
+}
+function addThicknessRow(){
+  var tbl=document.getElementById('thick-table');
+  var n=tbl.rows.length;
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+n+'</td><td><input type="text" placeholder="实际板厚" style="width:130px" onchange="autoThick(this)"></td><td><input type="text" placeholder="自动算" style="width:80px" disabled></td><td><input type="text" placeholder="自动算" style="width:80px" disabled></td><td><input type="text" placeholder="自动算" style="width:80px" disabled></td><td><input type="text" placeholder="自动算" style="width:80px" disabled></td>';
+  tbl.appendChild(tr);
+}
+
+// ========== 勾选列表（预设 + 自定义合并）==========
+function refreshAllCheckboxes(){
+  // ---- 工序：预设 + 自定义proc ----
+  var procs=[
+    'P-01 Radan排料→DXF→E6',
+    'P-02 按实际板厚选参数文件',
+    'P-03 上料摆板靠基准角',
+    'P-04 对焦点/试切小样',
+    'P-05 首件检验（±0.1mm）',
+    'P-06 批量切割（双交换）',
+    'P-07 尖角减速+微连0.1mm',
+    'P-08 下件敲渣',
+    'P-09 密孔件整平',
+    'P-10 台面清渣'
+  ];
+  // 加自定义proc
+  getAllCustomByType('proc').forEach(function(t){procs.push(t)});
+  var c=document.getElementById('chk-proc');
+  c.innerHTML='';
+  procs.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cp_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cp_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';c.appendChild(d)});
+
+  // ---- 注意事项：分红/黄/绿 ----
+  var reds=[
+    '🔴 W-01 严禁带膜切割',
+    '🔴 W-02 严禁未对齐基准角开切',
+    '🔴 W-03 严禁密孔件不整平',
+    '🔴 W-04 严禁跳过首件检验',
+    '🔴 W-05 严禁气压不足强行切',
+    '🔴 W-06 严禁手伸入切割区'
+  ];
+  getAllCustomByType('red').forEach(function(t){reds.push('🔴 '+t)});
+  var cRed=document.getElementById('chk-warn-red');
+  cRed.innerHTML='<h4 style="color:#721c24">🔴 严禁条款</h4>';
+  if(reds.length===6)cRed.innerHTML+='<div class="empty-tip">（暂无自定义严禁条款）</div>';
+  reds.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cw_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cw_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';cRed.appendChild(d)});
+
+  var yellows=[
+    '🟡 A-01 压缩空气每日排水',
+    '🟡 A-02 尖角＜30°必设微连',
+    '🟡 A-03 台面每班清渣',
+    '🟡 A-04 大板2人摆板',
+    '🟡 A-05 3003气压取上限',
+    '🟡 A-06 交换台确认无人',
+    '🟡 A-07 挂渣轻敲禁大力砸'
+  ];
+  getAllCustomByType('yellow').forEach(function(t){yellows.push('🟡 '+t)});
+  var cYel=document.getElementById('chk-warn-yellow');
+  cYel.innerHTML='<h4 style="color:#856404">🟡 注意事项</h4>';
+  if(yellows.length===7)cYel.innerHTML+='<div class="empty-tip">（暂无自定义注意项）</div>';
+  yellows.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cw_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cw_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';cYel.appendChild(d)});
+
+  var greens=[
+    '🟢 L-01 最大6.0mm',
+    '🟢 L-02 最小切缝≈0.1mm',
+    '🟢 L-03 实用方孔≥1.5mm',
+    '🟢 L-04 尖角＜30°留微连',
+    '🟢 L-05 最大6000×2500',
+    '🟢 L-06 精度±0.1mm',
+    '🟢 L-07 密孔变形阈值'
+  ];
+  getAllCustomByType('green').forEach(function(t){greens.push('🟢 '+t)});
+  var cGre=document.getElementById('chk-warn-green');
+  cGre.innerHTML='<h4 style="color:#155724">🟢 极限能力</h4>';
+  if(greens.length===7)cGre.innerHTML+='<div class="empty-tip">（暂无自定义极限项）</div>';
+  greens.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cw_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cw_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';cGre.appendChild(d)});
+
+  // ---- 质控：预设 + 自定义qc ----
+  var qcs=[
+    'Q-01 外形尺寸 ±0.1mm（首件+每5张抽检）',
+    'Q-02 孔位精度 ±0.1mm（首件必检）',
+    'Q-03 对角线差 ≤0.5mm内控（每批次抽2张）',
+    'Q-04 切面质量 无挂渣无烧角（首件+每10张）',
+    'Q-05 尖角完整性 无过烧（首件必检）',
+    'Q-06 板面划伤 无可见划痕（逐张）',
+    'Q-07 整平后平面度 ≤1.5mm/m²（整平后全检）'
+  ];
+  getAllCustomByType('qc').forEach(function(t){qcs.push(t)});
+  var c3=document.getElementById('chk-qc');
+  c3.innerHTML='';
+  qcs.forEach(function(p){var d=document.createElement('div');d.className='check-item';d.innerHTML='<input type="checkbox" checked id="cq_'+p.replace(/[^a-z0-9]/gi,'')+'"><label for="cq_'+p.replace(/[^a-z0-9]/gi,'')+'">'+p+'</label>';c3.appendChild(d)});
+}
+
+// ========== 获取勾选文本 ==========
+function getCheckedText(containerId){
+  var container=document.getElementById(containerId);
+  var checked=container.querySelectorAll('input[type="checkbox"]:checked');
+  return Array.from(checked).map(function(cb){return cb.nextElementSibling.textContent});
+}
+
+// ========== 生成工艺单 ==========
+function generateSheet(){
+  var order=document.getElementById('s-order').value||'（未填）';
+  var product=document.getElementById('s-product').value||'（未填）';
+  var mat=document.getElementById('s-mat').value;
+  var dev=document.getElementById('s-dev').value;
+  var operator=document.getElementById('s-operator').value||'（未填）';
+
+  // 零件清单
+  var parts=[];
+  document.querySelectorAll('#part-table tr').forEach(function(r,i){
+    if(i===0)return;
+    var c=r.querySelectorAll('input');
+    parts.push('<tr><td>'+(i)+'</td><td>'+(c[0].value||'-')+'</td><td>'+(c[1].value||'-')+'</td><td>'+(c[2].value||'-')+'</td><td>'+(c[3].value||'-')+'</td><td>'+(c[4].value||'-')+'</td><td>'+(c[5].value||'-')+'</td></tr>');
+  });
+
+  // 厚度
+  var thicks=[];
+  document.querySelectorAll('#thick-table tr').forEach(function(r,i){
+    if(i===0)return;
+    var c=r.querySelectorAll('input');
+    if(c[0].value)thicks.push('<tr><td>'+(i)+'</td><td>'+c[0].value+'</td><td>'+(c[1].value||'-')+'</td><td>'+(c[2].value||'-')+'</td><td>'+(c[3].value||'-')+'</td><td>'+(c[4].value||'-')+'</td></tr>');
+  });
+
+  // 勾选项（含自定义）
+  var selProcs=getCheckedText('chk-proc');
+  var selReds=getCheckedText('chk-warn-red');
+  var selYellows=getCheckedText('chk-warn-yellow');
+  var selGreens=getCheckedText('chk-warn-green');
+  var selQcs=getCheckedText('chk-qc');
+
+  // 拼HTML
+  var html='<h2>幕墙铝单板 · 激光切割工艺交底单</h2>';
+  html+='<table><tr><th style="width:100px">订单编号</th><td>'+order+'</td><th style="width:80px">材质</th><td>'+mat+'</td></tr>';
+  html+='<tr><th>产品名称</th><td>'+product+'</td><th>设备</th><td>'+dev+'</td></tr>';
+  html+='<tr><th>操作员</th><td>'+operator+'</td><th>日期</th><td>'+new Date().toLocaleDateString('zh-CN')+'</td></tr></table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">一、零件清单</h3>';
+  html+='<table><tr><th>序号</th><th>零件名称</th><th>板宽</th><th>板长</th><th>数量</th><th>批次</th><th>备注</th>'+parts.join('')+'</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">二、各厚度切割参数</h3>';
+  html+='<table><tr><th>序号</th><th>实际板厚</th><th>功率%</th><th>速度(m/min)</th><th>气压(MPa)</th><th>焦点(mm)</th>'+thicks.join('')+'</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">三、本次工序（含自定义）</h3><table>';
+  selProcs.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#721c24">四、🔴 严禁条款（含自定义）</h3><table>';
+  selReds.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#856404">五、🟡 注意事项（含自定义）</h3><table>';
+  selYellows.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#155724">六、🟢 极限能力（含自定义）</h3><table>';
+  selGreens.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  html+='<h3 style="margin:14px 0 6px;font-size:14px;color:#333">七、质量控制标准（含自定义）</h3><table>';
+  selQcs.forEach(function(p){html+='<tr><td>• '+p+'</td></tr>'});
+  html+='</table>';
+
+  // 签名
+  html+='<table style="margin-top:20px"><tr><th style="width:33%">编制</th><th style="width:33%">审核</th><th>批准</th></tr>';
+  html+='<tr><td style="height:40px"></td><td></td><td></td></tr></table>';
+
+  var prev=document.getElementById('sheet-preview');
+  prev.innerHTML=html;
+  prev.classList.remove('hidden');
+  document.getElementById('print-btn').classList.remove('hidden');
+  prev.scrollIntoView({behavior:'smooth'});
+}
+
+// ========== 打印 ==========
+function printSheet(){
+  document.body.classList.add('printing-sheet');
+  setTimeout(function(){
+    window.print();
+    setTimeout(function(){document.body.classList.remove('printing-sheet')},1000);
+  },100);
+}
+</script>
+</body>
+</html>
